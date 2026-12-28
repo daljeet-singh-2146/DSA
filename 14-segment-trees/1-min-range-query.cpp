@@ -12,33 +12,44 @@ int buildseg(int low, int high, int idx){
     }
 
     int mid = (low + high)/2;
-    int left_min = buildseg(low, mid, 2*idx+1);
-    int right_min = buildseg(mid+1, high, 2*idx+2);
+    int left_sum = buildseg(low, mid, 2*idx+1);
+    int right_sum = buildseg(mid+1, high, 2*idx+2);
 
-    return seg[idx] = min(left_min, right_min);
+    return seg[idx] = left_sum + right_sum;
+}
+
+int update(int i, int val, int low, int high, int idx){
+    if(low == high) return seg[idx] = val;
+
+    int mid = (low + high)/2;
+    if(i <= mid) update(i, val, low, mid, 2*idx + 1);
+    else update(i, val, mid+1, high, 2*idx + 2);
+
+    return seg[idx] = seg[2*idx + 1] + seg[2*idx + 2];
 }
 
 int query(int l, int r, int low, int high, int idx){
     //No overlap
-    if(low > r || high < l) return INT_MAX;
+    if(low > r || high < l) return 0;
 
     //Complete overlap
     if(l <= low && r >= high) return seg[idx];
 
     //Partial overlap
     int mid = (low + high)/2;
-    int left_min = query(l, r, low, mid, 2*idx+1);
-    int right_min = query(l, r, mid+1, high, 2*idx+2);
+    int left_sum = query(l, r, low, mid, 2*idx+1);
+    int right_sum = query(l, r, mid+1, high, 2*idx+2);
 
-    return min(left_min, right_min);
+    return left_sum + right_sum;
 }
 
 int main(){
-    vector<vector<int>> queries = {{1, 4}, {3, 5}, {4, 5}};
+    vector<vector<int>> queries = {{1, 1, 4}, {2, 3, 5}, {1, 4, 5}};
 
     buildseg(0, n-1, 0);
 
     for(vector<int>& v: queries){
-        cout << query(v[0], v[1], 0, n-1, 0) << endl;
+        if(v[0] == 1) cout << query(v[1], v[2], 0, n-1, 0) << endl;
+        else update(v[1], v[2], 0, n-1, 0);
     }
 }
