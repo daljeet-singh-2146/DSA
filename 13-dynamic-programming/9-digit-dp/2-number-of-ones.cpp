@@ -20,16 +20,16 @@ int solve(string& s, int i, bool t, auto& dp){
 }
 
 int main(){
-    int n = 1000;
+    int n = 13;
     string s = to_string(n);
     int m = s.size();
     int a = s[m-1] == '1';
     int b = s[m-1] == '1';
 
-    for(int i = m-2; i >= 0; i--){
+    for(int i = m-1; i >= 0; i--){
         int x = pow(10, m-i-1);
         int y = s[i] == '0' ? 0 : x;
-        if(s[i] == '1') y = stoll(s.substr(i+1))+1;
+        if(s[i] == '1') y = i < m-1 ? stoll(s.substr(i+1))+1 : 1;
 
         for(int d = 0; d < 10; d++){
             x += a;
